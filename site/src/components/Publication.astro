@@ -1,0 +1,38 @@
+---
+import Icon from "./Icon.astro";
+import { profile } from "../data/profile";
+import type { Paper } from "../data/publications";
+interface Props { paper: Paper }
+const { paper } = Astro.props;
+const { id, name, title, figure, authors, equal, corresponding, arxiv } = paper;
+---
+<article id={id} aria-labelledby={id + "-title"}>
+  <div class="paper-copy">
+    <p class="venue">
+      <strong>{paper.venue}</strong>
+      <span>{paper.status}</span>
+    </p>
+    <h3 id={id + "-title"}><a href={"https://arxiv.org/abs/" + arxiv}>{title}</a></h3>
+    <p class="authors">
+      {authors.map((author, i) => (
+        <>{i > 0 && " "}<span><span class:list={{ me: author === profile.name }}>{author}</span>{equal?.includes(author) && <sup>*</sup>}{corresponding?.includes(author) && <sup>†</sup>}{i < authors.length - 1 && ","}</span></>
+      ))}
+    </p>
+    {(equal || corresponding) && (
+      <p class="credits">
+        {equal && <span><sup>*</sup> Co-first authors</span>}
+        {corresponding && <span><sup>†</sup> Corresponding authors</span>}
+      </p>
+    )}
+    <div class="resources">
+      <a href={"https://arxiv.org/pdf/" + arxiv} aria-label={name + " PDF"}><Icon name="pdf" size={16} /> PDF</a>
+      <a href={"https://arxiv.org/abs/" + arxiv} aria-label={name + " on arXiv"}>arXiv <Icon name="arrow" size={15} /></a>
+      <button type="button" aria-expanded="false" aria-controls={id + "-summary"} hidden>Summary <Icon name="chevron" size={15} /></button>
+    </div>
+    <p id={id + "-summary"} class="summary" hidden>{paper.summary}</p>
+  </div>
+  <a class="figure" href={"/images/" + id + ".webp"} aria-label={"Enlarge " + name + " framework"} data-title={name + " framework"}>
+    <img src={"/images/" + id + ".webp"} width={figure.width} height={figure.height} alt={figure.alt} loading="lazy" decoding="async" />
+    <span><Icon name="expand" size={15} /></span>
+  </a>
+</article>
