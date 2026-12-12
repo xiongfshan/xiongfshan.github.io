@@ -7,5 +7,9 @@ export const profile = {
   scholar: "https://scholar.google.com/citations?user=h_krwuwAAAAJ&hl=en",
   github: "https://github.com/xiongfshan",
   portrait: "/images/xiongfeng-shan.webp",
-  bio: "I study recommender systems. My current work explores how generative recommenders can adapt at test time and how AI agents can use memory to make better recommendations.",
+  collaborator: { name: "Prof. Xing Tang", url: "https://xingt-tang.github.io/" },
+  interests: ["Recommender Systems", "Generative Recommendation", "LLM-based Agents"],
+  bio: "I study how models can infer a user’s preferences from the choices of others.",
+  recentWork:
+    "My recent work explores how these collaborative signals can guide generative recommenders at test time and serve as trainable memory for LLM-based agents.",
 };
