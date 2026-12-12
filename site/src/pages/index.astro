@@ -9,7 +9,8 @@ import { papers } from "../data/publications";
 import { news } from "../data/news";
 
 const title = profile.name + " | Recommender Systems";
-const description = `${profile.name} is an undergraduate at ${profile.university} working with ${profile.collaborator.name} on recommender systems.`;
+const [tang, he] = profile.advisors;
+const description = `${profile.name} studies recommender systems at ${profile.university} under the guidance of ${tang.name} and ${he.name}.`;
 const dateFormat = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
 const updates = news.map((item) => {
   if ("text" in item) return item;
@@ -65,7 +66,7 @@ const updates = news.map((item) => {
         <img class="portrait" src={profile.portrait} width="840" height="1066" alt={"Illustrated portrait of " + profile.name + " by the waterfront"} fetchpriority="high" />
         <div class="about-copy">
           <p>
-            I work with <a href={profile.collaborator.url}>{profile.collaborator.name}</a> on recommender systems. {profile.bio}
+            I study recommender systems under the guidance of <a href={tang.url}>{tang.name}</a> and <a href={he.url}>{he.name}</a>. {profile.bio}
           </p>
           <p>{profile.recentWork}</p>
           <ul class="interests" aria-label="Research interests">
