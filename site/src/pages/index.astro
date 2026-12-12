@@ -9,7 +9,7 @@ import { papers } from "../data/publications";
 import { news } from "../data/news";
 
 const title = profile.name + " | Recommender Systems";
-const description = profile.role + " at " + profile.university + ". " + profile.bio;
+const description = `${profile.name} is an undergraduate at ${profile.university} working with ${profile.collaborator.name} on recommender systems.`;
 const dateFormat = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
 const updates = news.map((item) => {
   if ("text" in item) return item;
@@ -60,11 +60,17 @@ const updates = news.map((item) => {
       <section id="about" aria-labelledby="name">
         <div class="intro">
           <h1 id="name">{profile.name}</h1>
-          <p class="affiliation">{profile.role} at the {profile.school}, <br />{profile.university}</p>
+          <p class="affiliation">{profile.role} at the {profile.school}, <br />{profile.university} (SZTU)</p>
         </div>
         <img class="portrait" src={profile.portrait} width="840" height="1066" alt={"Illustrated portrait of " + profile.name + " by the waterfront"} fetchpriority="high" />
         <div class="about-copy">
-          <p>{profile.bio}</p>
+          <p>
+            I work with <a href={profile.collaborator.url}>{profile.collaborator.name}</a> on recommender systems. {profile.bio}
+          </p>
+          <p>{profile.recentWork}</p>
+          <ul class="interests" aria-label="Research interests">
+            {profile.interests.map((interest) => <li>{interest}</li>)}
+          </ul>
           <div class="links">
             <a href={"mailto:" + profile.email} title={profile.email}><Icon name="mail" /> Email</a>
             <a href={profile.scholar}><Icon name="scholar" size={21} /> Google Scholar</a>
@@ -102,6 +108,32 @@ const updates = news.map((item) => {
       <div class="viewport" tabindex="0" role="region" aria-label="Scrollable figure"><img alt="" /></div>
       <a class="original" target="_blank" rel="noopener">Open full image <Icon name="arrow" size={16} /></a>
     </dialog>
+    <style>
+      .about-copy p + p {
+        margin-top: 0.75rem;
+      }
+      .about-copy p a {
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+      }
+      .interests {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--accent);
+      }
+      .interests li {
+        padding: 4px 9px;
+        border-radius: 4px;
+        background: var(--soft);
+      }
+    </style>
     <script>
       const theme = document.querySelector<HTMLButtonElement>("#theme")!;
       const root = document.documentElement;
