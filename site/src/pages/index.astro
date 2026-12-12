@@ -1,0 +1,168 @@
+---
+import "@fontsource-variable/source-serif-4/index.css";
+import "@fontsource-variable/public-sans/index.css";
+import "../styles/site.css";
+import Icon from "../components/Icon.astro";
+import Publication from "../components/Publication.astro";
+import { profile } from "../data/profile";
+import { papers } from "../data/publications";
+import { news } from "../data/news";
+
+const title = profile.name + " | Recommender Systems";
+const description = profile.role + " at " + profile.university + ". " + profile.bio;
+const dateFormat = new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" });
+const updates = news.map((item) => {
+  if ("text" in item) return item;
+  const paper = papers.find(({ id }) => id === item.paper);
+  if (!paper) throw new Error("Unknown paper in news: " + item.paper);
+  return { month: item.month, paper };
+});
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={new URL(profile.portrait, Astro.site)} />
+    <script is:inline>
+      let preference;
+      try { preference = localStorage.getItem("xiongfeng-theme"); } catch {}
+      document.documentElement.dataset.theme = preference || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a href="#about" class="brand" aria-label="Back to introduction">
+          <img width="42" height="35" alt="" src="/mark.svg" />
+          <span>{profile.name}</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#about" aria-current="location">About</a>
+          <a href="#news">News</a>
+          <a href="#publications">Publications</a>
+        </nav>
+        <button id="theme" type="button" aria-label="Dark mode" hidden>
+          <Icon name="moon" size={19} /><Icon name="sun" size={20} />
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section id="about" aria-labelledby="name">
+        <div class="intro">
+          <h1 id="name">{profile.name}</h1>
+          <p class="affiliation">{profile.role} at the {profile.school}, <br />{profile.university}</p>
+        </div>
+        <img class="portrait" src={profile.portrait} width="840" height="1066" alt={"Illustrated portrait of " + profile.name + " by the waterfront"} fetchpriority="high" />
+        <div class="about-copy">
+          <p>{profile.bio}</p>
+          <div class="links">
+            <a href={"mailto:" + profile.email} title={profile.email}><Icon name="mail" /> Email</a>
+            <a href={profile.scholar}><Icon name="scholar" size={21} /> Google Scholar</a>
+            <a href={profile.github}><Icon name="github" /> GitHub</a>
+          </div>
+        </div>
+      </section>
+      <section id="news" aria-labelledby="news-title">
+        <h2 id="news-title">News</h2>
+        <ul>
+          {updates.map((item) => (
+            <li>
+              <time datetime={item.month}>{dateFormat.format(new Date(item.month))}</time>
+              {"paper" in item ? (
+                <span>Our paper <a href={"#" + item.paper.id}>{item.paper.name}</a> has been accepted at <strong>{item.paper.venue}</strong>.</span>
+              ) : <span>{item.text}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section id="publications" aria-labelledby="papers-title">
+        <h2 id="papers-title">Publications</h2>
+        {papers.map((paper) => <Publication paper={paper} />)}
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>© {new Date().getFullYear()} {profile.name}</span>
+      <a href="#about">Back to top <Icon name="up" size={15} /></a>
+    </footer>
+    <dialog aria-labelledby="caption">
+      <form method="dialog">
+        <strong id="caption"></strong>
+        <button aria-label="Close figure" autofocus><Icon name="close" size={22} /></button>
+      </form>
+      <div class="viewport" tabindex="0" role="region" aria-label="Scrollable figure"><img alt="" /></div>
+      <a class="original" target="_blank" rel="noopener">Open full image <Icon name="arrow" size={16} /></a>
+    </dialog>
+    <script>
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+      const root = document.documentElement;
+      const syncTheme = () => theme.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+      syncTheme();
+      theme.hidden = false;
+      theme.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        syncTheme();
+        try { localStorage.setItem("xiongfeng-theme", root.dataset.theme); } catch {}
+      });
+
+      const links = [...document.querySelectorAll<HTMLAnchorElement>("nav a")];
+      const sections = links.map(link => document.querySelector(link.hash)!);
+      function syncNav() {
+        const bottom = innerHeight + window.scrollY >= root.scrollHeight - 2;
+        let index = 0;
+        sections.forEach((section, i) => {
+          if (section.getBoundingClientRect().top <= 115) index = i;
+        });
+        // On tall screens several anchors can share the last scroll position.
+        if (bottom) {
+          const target = links.findIndex(link => link.hash === location.hash);
+          if (target >= index && (target !== 0 || window.scrollY === 0)) index = target;
+          else if (location.hash || window.scrollY > 0) index = links.length - 1;
+        }
+        if (links[index].hasAttribute("aria-current")) return;
+        links.forEach(link => link.removeAttribute("aria-current"));
+        links[index].setAttribute("aria-current", "location");
+      }
+      window.addEventListener("scroll", syncNav, {passive:true});
+      window.addEventListener("hashchange", syncNav);
+      window.addEventListener("resize", syncNav);
+      window.addEventListener("load", syncNav);
+      syncNav();
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>(".resources button")) {
+        const summary = document.getElementById(button.getAttribute("aria-controls")!)!;
+        button.hidden = false;
+        button.addEventListener("click", () => {
+          summary.hidden = !summary.hidden;
+          button.setAttribute("aria-expanded", String(!summary.hidden));
+        });
+      }
+      const dialog = document.querySelector("dialog")!;
+      const full = dialog.querySelector("img")!;
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(".figure")) {
+        link.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || !dialog.showModal) return;
+          event.preventDefault();
+          full.src = link.href;
+          full.alt = link.querySelector("img")!.alt;
+          dialog.querySelector("a")!.href = link.href;
+          dialog.querySelector("#caption")!.textContent = link.dataset.title!;
+          dialog.showModal();
+          dialog.querySelector(".viewport")!.scrollTo(0,0);
+        });
+      }
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    </script>
+  </body>
+</html>
