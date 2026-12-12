@@ -4,44 +4,58 @@ on:
   workflow_run:
     workflows: [Deploy site]
     types: [completed]
+  push:
+    branches: [main, master]
+    paths: [".github/workflows/broken-links-site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   check-links-on-site:
-    # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#running-a-workflow-based-on-the-conclusion-of-another-workflow
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    # available images: https://github.com/actions/runner-images#available-images
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout 🛎️
+      - name: Check out the published Astro site
         uses: actions/checkout@v4
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2.2"
-          bundler-cache: true
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          changes: |
-            {
-              "giscus.repo": "${{ github.repository }}",
-              "baseurl": ""
-            }
-      - name: Install and Build 🔧
+          ref: gh-pages
+          persist-credentials: false
+      - name: Check local links, page anchors and assets
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          pip3 install --upgrade jupyter
-          export JEKYLL_ENV=production
-          bundle exec jekyll build
-      - name: Purge unused CSS 🧹
-        run: |
-          npm install -g purgecss
-          purgecss -c purgecss.config.js
-      - name: Link Checker 🔗
-        uses: lycheeverse/lychee-action@v2.0.2
-        with:
-          fail: true
-          # only check local links
-          args: --offline --remap '_site(/?.*)/assets/(.*) _site/assets/$2' --verbose --no-progress '_site/**/*.html'
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          class Homepage(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.links = []
+
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key == "id":
+                          self.ids.add(value)
+                      if key in ("href", "src") and value:
+                          self.links.append(value)
+
+          page = Homepage()
+          page.feed(Path("index.html").read_text(encoding="utf-8"))
+          page.close()
+          broken = []
+          for link in page.links:
+              url = urlsplit(link)
+              if url.scheme or url.netloc:
+                  continue
+              path = Path(unquote(url.path).lstrip("/"))
+              if path.is_dir():
+                  path = path / "index.html"
+              if not path.is_file() or (path == Path("index.html") and url.fragment and unquote(url.fragment) not in page.ids):
+                  broken.append(link)
+          if broken:
+              raise SystemExit(f"Broken local links: {broken}")
+          print("All local homepage links and assets resolved.")
+          PY
