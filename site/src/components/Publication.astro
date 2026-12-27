@@ -21,7 +21,7 @@ const { id, name, title, figure, authors, equal, corresponding, arxiv } = paper;
     {(equal || corresponding) && (
       <p class="credits">
         {equal && <span><sup>*</sup> Co-first authors</span>}
-        {corresponding && <span><sup>†</sup> Corresponding authors</span>}
+        {corresponding && <span><sup>†</sup> {corresponding.length === 1 ? "Corresponding author" : "Corresponding authors"}</span>}
       </p>
     )}
     <div class="resources">

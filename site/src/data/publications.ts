@@ -30,6 +30,24 @@ export const papers: Paper[] = [
     },
   },
   {
+    id: "reqsteer",
+    name: "ReqSteer",
+    title: "Say What You Want, Skip What You Don’t: Steering Generative Recommenders via Decoupled Reading and Descendant Look-Ahead",
+    authors: ["Kairan Zhang", "Haoran Wang", "Xiongfeng Shan", "Hanchong Chen", "Xing Tang", "Xiuqiang He"],
+    equal: ["Kairan Zhang", "Haoran Wang"],
+    corresponding: ["Xiuqiang He"],
+    venue: "arXiv 2026",
+    status: "Preprint",
+    arxiv: "2612.29876",
+    summary:
+      "ReqSteer lets users tell a generative recommender what to include and what to avoid. A separate model interprets the request, then ReqSteer looks ahead at candidate items to guide decoding without retraining the recommender.",
+    figure: {
+      width: 2016,
+      height: 864,
+      alt: "ReqSteer interprets a request to skip sports articles and steers a frozen recommender toward finance and health news.",
+    },
+  },
+  {
     id: "tcbsa",
     name: "TCBSA",
     title: "From Item Scores to Semantic Tokens: Test-Time Collaborative Adaptation for Generative Recommendation",
